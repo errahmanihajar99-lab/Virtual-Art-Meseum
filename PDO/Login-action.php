@@ -32,7 +32,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         $pseudo = $username;
         
-        require_once __DIR__ . '/../PDO/connexion.php';
+        require_once __DIR__ . '/connexio.php';
 
         $requete = $connexio->prepare(
             'SELECT id, username, mot_de_passe_hash
@@ -48,18 +48,23 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $utilisateur = $requete->fetch(PDO::FETCH_ASSOC);
 
         if ($utilisateur && password_verify($motDePasse, $utilisateur['mot_de_passe_hash'])) {
-            // L'utilisateur est authentifié avec succès
+            session_regenerate_id(true);
+            unset($_SESSION['login_old'], $_SESSION['login_error']);
+
             $_SESSION['user_id'] = $utilisateur['id'];
             $_SESSION['username'] = $utilisateur['username'];
 
-            // Rediriger vers la page d'accueil ou une autre page protégée
-            header('Location: ../contingut/Navegador.php');
-            exit;
-        } else {
-            // L'authentification a échoué
-            $_SESSION['login_error'] = "Nom d'utilisateur ou mot de passe incorrect.";
-            header('Location: ../contingut/Login.php', true, 303);
+            header('Location: ../contingut/Navegador.php', true, 303);
             exit;
         }
+
+        $_SESSION['login_old'] = [
+            'name' => $pseudo,
+            'email' => $email,
+        ];
+        $_SESSION['login_error'] = 'Pseudo, e-mail ou mot de passe incorrect.';
+
+        header('Location: ../contingut/Login.php', true, 303);
+        exit;
     }    
 }

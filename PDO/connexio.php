@@ -18,7 +18,8 @@ try{
         PDO::ERRMODE_EXCEPTION
     );
 
-}catch(PDOException $e){
-    exit("problème de connexion");
+} catch (PDOException $e) {
+    error_log('MySQL [' . __FILE__ . '] : ' . $e->getMessage());
+    exit('problème de connexion');
 }
 ?>
