@@ -8,7 +8,7 @@ if (!isset($_SESSION['user_id'])) {
 
 require_once __DIR__ . '/../PDO/connexio.php';
 
-$parPage = 2;
+$parPage = 4;
 $totalOeuvres = (int) $connexio->query('SELECT COUNT(*) FROM `oeuvre`')->fetchColumn();
 $totalPages = max(1, (int) ceil($totalOeuvres / $parPage));
 
